@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yanko - 个人作品集</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 简单的过渡动画 */
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 自定义深色滚动条风格 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body class="bg-neutral-950 text-gray-200 font-sans antialiased selection:bg-neutral-700 selection:text-white">
+
+    <nav class="w-full max-w-6xl mx-auto px-6 py-8 flex justify-between items-center">
+        <div class="text-2xl font-bold tracking-tighter cursor-pointer text-white" onclick="renderHome()">Yanko.</div>
+        <div class="space-x-6 text-sm font-medium">
+            <a href="#" onclick="renderHome()" class="text-gray-400 hover:text-white transition">主页</a>
+            <a href="https://space.bilibili.com/47386143" target="_blank" class="text-gray-400 hover:text-white transition">bilibili</a>
+            <a href="https://xhslink.com/m/6RNyxb27HI7" target="_blank" class="text-gray-400 hover:text-white transition">小红书</a>
+            <a href="https://makerworld.com.cn/zh/@yankowang" target="_blank" class="text-gray-400 hover:text-white transition">MakeWorld</a>
+        </div>
+    </nav>
+
+    <main id="app" class="w-full max-w-6xl mx-auto px-6 pb-20 fade-in"></main>
+
+    <script>
+        // --- 核心数据配置区 ---
+        const portfolioData = {
+            profile: {
+                name: "Yanko",
+                role: "Product Development Manager",
+                bio: "热爱工业设计、硬件编程与产品定义。专注于从 0 到 1 打磨极致的产品体验，擅长解决从 3D 建模到量产落地过程中的工程难题。崇尚科幻、极简与现代主义设计美学。"
+            },
+            categories: {
+                keyboards: {
+                    title: "机械键盘研发",
+                    desc: "客制化键盘外观设计、pcb原理图绘制，3D打印、底层固件开发调试",
+                    cover: "source/KB02.jpeg",
+                    items: [
+                        {
+                            id: "split-kb",
+                            title: "客制化小键盘",
+                            desc: "各种各样的自制小键盘，鼠标改造",
+                            media: [
+                                {
+                                    type: "image",
+                                    url: "source/KB01.jpeg",
+                                    caption: "qmk分体键盘，支持via"
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/KB06.gif",
+                                    caption: "typc接口与pcb一体的触摸键盘"
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/KB02.jpeg",
+                                    caption: "左右pcb复用的40配列键盘，一块板子，两个功能"
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/KB05.jpeg",
+                                    caption: "人体工学分体键盘"
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/KB03.jpeg",
+                                    caption: "带旋钮的数字小键盘"
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/MICE01.jpeg",
+                                    caption: "从超轻粘土造型到数字模型，再到3D打印，为鼠标专门定制的外壳改造附件"
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/KB04.jpeg",
+                                    caption: "车牌迷你键盘"
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/KB07.jpg",
+                                    caption: "超级迷你微动键盘"
+                                }
+                            ]
+                        },
+                        {
+                            id: "sony-mod",
+                            title: "Sony WKB5 固件重构",
+                            desc: "使用 STM32F411 开发板替换主控，全面适配 QMK 固件的老键盘现代化改造。",
+                            media: [
+                                {
+                                    type: "image",
+                                    url: "source/KB08.jpg",
+                                    caption: "保留接线端子，制作全新主控pcb"
+                                },
+                                {
+                                    type: "video",
+                                    url: "source/wkb5.MP4",
+                                    caption: "老旧键盘焕发新生，仍不抵岁月绵长"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                models: {
+                    title: "3D数字资产与实物",
+                    desc: "使用 Blender, FreeCAD 等工具进行的产品结构与外观设计，3D打印+模型涂装",
+                    cover: "source/jinx01.png",
+                    items: [
+                        {
+                            id: "jinx",
+                            title: "JINX金克丝",
+                            desc: "英雄联盟游戏角色金克丝涂装",
+                            media: [
+                                {
+                                    type: "image",
+                                    url: "source/jinx01.png",
+                                    caption: ""
+                                },
+                                {
+                                    type: "video",
+                                    url: "source/jinx.MP4",
+                                    caption: "动态展示"
+                                }
+                            ]
+                        },
+                        {
+                            id: "nezha",
+                            title: "哪吒",
+                            desc: "动漫角色哪吒涂装",
+                            media: [
+                                {
+                                    type: "image",
+                                    url: "source/nezha01.jpg",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/nezha02.jpg",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/nezha03.jpg",
+                                    caption: ""
+                                }
+                            ]
+                        },
+                        {
+                            id: "buildings",
+                            title: "微缩建筑",
+                            desc: "从照片到微缩模型",
+                            media: [
+                                {
+                                    type: "image",
+                                    url: "source/build02.jpg",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/build03.jpg",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/build04.jpg",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/build05.jpg",
+                                    caption: ""
+                                },
+                                {
+                                    type: "video",
+                                    url: "source/building.MP4",
+                                    caption: ""
+                                }
+                            ]
+                        },
+                        {
+                            id: "3D",
+                            title: "3D建模与渲染",
+                            desc: "fusion360、Blender+cycles",
+                            media: [
+                                {
+                                    type: "image",
+                                    url: "source/bot3.png",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/render01.png",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/zhijia.png",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image",
+                                    url: "source/singlekb.png",
+                                    caption: ""
+                                }
+                            ]
+                        }
+                    ]
+                },
+                assets: {
+                    title: "消费电子上市产品",
+                    desc: "深度参与Cherry多款机械键盘开发全流程",
+                    cover: "source/mx83proorangemain1.png",
+                    items: [
+                        {
+                            id: "CHERRY MX 8.3 PRO",
+                            title: "CHERRY MX 8.3 PRO",
+                            desc: "颠覆以往黑白灰的配色，大胆采用了亮橙与马卡龙色，从里到外升级",
+                            // 这里是为你定制修改的媒体数据部分
+                            media: [
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/mx83proorangemain1.png",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/mx83proorange.webp",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/mx83proorange_CHAR.webp",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/mx83proorange_chengjin.webp",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/kb09.jpg",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/kb10.jpg",
+                                    caption: ""
+                                }
+                                
+                            ]
+                        },
+                        {
+                            id: "pokemon",
+                            title: "宝可梦联名百变怪键盘",
+                            desc: "从设计到落地，从色卡到实物，从IP监修到提交样品，从键盘到鼠标垫再到包装，统统搞定",
+                            media: [
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/pokemon_main.png",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/pokemon_detail.webp",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/pokemon_box.webp",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/pokemon_mousepad.webp",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/pokemon_mousepadpackage.webp",
+                                    caption: ""
+                                },
+                                {
+                                    type: "image", // 静态图片
+                                    url: "source/pokemon_combine.webp",
+                                    caption: ""
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        };
+
+        // --- 渲染逻辑 ---
+        const app = document.getElementById('app');
+
+        // 渲染主页
+        function renderHome() {
+            let categoriesHtml = '';
+            for (const [key, category] of Object.entries(portfolioData.categories)) {
+                categoriesHtml += `
+                    <div onclick="renderCategory('${key}')" class="group cursor-pointer">
+                        <div class="overflow-hidden rounded-xl bg-neutral-900 mb-5 relative border border-neutral-800">
+                            <div class="absolute inset-0 bg-black bg-opacity-20 group-hover:bg-opacity-0 transition duration-500 z-10"></div>
+                            <img src="${category.cover}" alt="${category.title}" class="w-full h-72 object-cover transform group-hover:scale-105 transition duration-700 ease-out">
+                        </div>
+                        <h3 class="text-xl font-semibold text-white tracking-wide">${category.title}</h3>
+                        <p class="text-neutral-400 text-sm mt-2 leading-relaxed">${category.desc}</p>
+                    </div>
+                `;
+            }
+
+            app.innerHTML = `
+                <div class="fade-in">
+                    <section class="py-20 md:py-32 max-w-3xl">
+                        <h1 class="text-5xl md:text-6xl font-bold tracking-tighter text-white mb-6">Hi, 我是 ${portfolioData.profile.name}.</h1>
+                        <h2 class="text-2xl text-neutral-400 mb-8 font-light tracking-wide">${portfolioData.profile.role}</h2>
+                        <p class="text-lg text-neutral-300 leading-relaxed font-light">${portfolioData.profile.bio}</p>
+                    </section>
+
+                    <section>
+                        <h2 class="text-xl font-medium tracking-widest text-neutral-500 uppercase mb-10 border-b border-neutral-800 pb-4">Selected Works</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                            ${categoriesHtml}
+                        </div>
+                    </section>
+                </div>
+            `;
+            window.scrollTo(0, 0);
+        }
+
+        // 渲染分类详情
+        function renderCategory(categoryId) {
+            const category = portfolioData.categories[categoryId];
+            let itemsHtml = '';
+            
+            category.items.forEach((item, index) => {
+                const firstMedia = item.media && item.media[0];
+                let thumbnailHtml = '';
+                
+                // 判断第一个媒体是视频还是图片，以此生成对应的列表封面
+                if (firstMedia) {
+                    if (firstMedia.type === 'video') {
+                        thumbnailHtml = `<video src="${firstMedia.url}" muted class="w-full h-64 object-cover opacity-90 group-hover:opacity-100 transition duration-700"></video>`;
+                    } else {
+                        thumbnailHtml = `<img src="${firstMedia.url}" alt="${item.title}" class="w-full h-64 object-cover transform group-hover:scale-105 transition duration-700 ease-out opacity-90 group-hover:opacity-100">`;
+                    }
+                }
+
+                itemsHtml += `
+                    <div onclick="renderItem('${categoryId}', ${index})" class="group cursor-pointer">
+                        <div class="overflow-hidden rounded-xl bg-neutral-900 mb-4 border border-neutral-800">
+                            ${thumbnailHtml}
+                        </div>
+                        <h3 class="text-lg font-medium text-white">${item.title}</h3>
+                    </div>
+                `;
+            });
+
+            app.innerHTML = `
+                <div class="fade-in">
+                    <button onclick="renderHome()" class="mb-10 text-neutral-400 hover:text-white flex items-center transition">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        返回主页
+                    </button>
+                    <h1 class="text-4xl font-bold text-white mb-4 tracking-tight">${category.title}</h1>
+                    <p class="text-neutral-400 mb-12 text-lg font-light">${category.desc}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        ${itemsHtml}
+                    </div>
+                </div>
+            `;
+            window.scrollTo(0, 0);
+        }
+
+        // 渲染单个作品详情（支持多角度图片/视频/GIF及下方文字描述）
+        function renderItem(categoryId, itemIndex) {
+            const item = portfolioData.categories[categoryId].items[itemIndex];
+            let mediaHtml = '';
+            
+            item.media.forEach(m => {
+                if (m.type === 'video') {
+                    // 如果是视频：渲染带有进度条、自动静音、循环播放的视频播放器
+                    mediaHtml += `
+                        <div class="mb-12">
+                            <div class="overflow-hidden rounded-xl border border-neutral-800 shadow-2xl bg-neutral-900">
+                                <video src="${m.url}" controls muted loop playsinline class="w-full opacity-95 hover:opacity-100 transition duration-300"></video>
+                            </div>
+                            ${m.caption ? `<p class="text-neutral-400 text-sm mt-4 text-center font-light tracking-wide italic">“ ${m.caption} ”</p>` : ''}
+                        </div>
+                    `;
+                } else {
+                    // 如果是图片或 GIF：直接渲染 <img> 标签
+                    mediaHtml += `
+                        <div class="mb-12">
+                            <img src="${m.url}" alt="${m.caption || item.title}" class="w-full rounded-xl shadow-2xl border border-neutral-800 opacity-95 hover:opacity-100 transition duration-300">
+                            ${m.caption ? `<p class="text-neutral-400 text-sm mt-4 text-center font-light tracking-wide italic">“ ${m.caption} ”</p>` : ''}
+                        </div>
+                    `;
+                }
+            });
+
+            app.innerHTML = `
+                <div class="fade-in max-w-4xl mx-auto">
+                    <button onclick="renderCategory('${categoryId}')" class="mb-10 text-neutral-400 hover:text-white flex items-center transition">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                        返回 ${portfolioData.categories[categoryId].title}
+                    </button>
+                    <h1 class="text-4xl font-bold text-white mb-6 tracking-tight">${item.title}</h1>
+                    <p class="text-neutral-300 text-lg leading-relaxed mb-12 font-light">${item.desc}</p>
+                    <div class="space-y-6">
+                        ${mediaHtml}
+                    </div>
+                </div>
+            `;
+            window.scrollTo(0, 0);
+        }
+
+        // 初始加载渲染主页
+        renderHome();
+    </script>
+</body>
+</html>
